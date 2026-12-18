@@ -194,7 +194,10 @@ while IFS=$'\t' read -r number author title; do
 done < <(jq -r '.[] | [.number, .author.login, .title] | @tsv' <<<"$PRS")
 
 step "Issues"
-ISSUES="$(gh issue list -R "$REPO" --state open --limit 500 --json number,author,title)"
+if ! ISSUES="$(gh issue list -R "$REPO" --state open --limit 500 --json number,author,title 2>/dev/null)"; then
+  say "  issues are turned off"
+  ISSUES="[]"
+fi
 say "  open: $(jq length <<<"$ISSUES")"
 while IFS=$'\t' read -r number author title; do
   [ -n "$number" ] || continue
@@ -253,7 +256,7 @@ fi
 if [ "$APPLY" = 1 ]; then
   step "Result"
   say "  open pull requests: $(gh pr list -R "$REPO" --state open --json number --jq length)"
-  say "  open issues:        $(gh issue list -R "$REPO" --state open --json number --jq length)"
+  say "  open issues:        $(gh issue list -R "$REPO" --state open --json number --jq length 2>/dev/null || echo "issues turned off")"
   say "  archived:           $(gh repo view "$REPO" --json isArchived --jq .isArchived)"
 fi
 
