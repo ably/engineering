@@ -75,6 +75,8 @@ Closing comments live in a directory you pass with `--comments`:
 
 `{author}` in a comment becomes the author's `@login`.
 Add `<!-- reason: completed -->` to an issue comment to close it as completed rather than not planned.
+Add `<!-- keep open -->` to an item's own file to leave that item open on purpose, for example until the work its comment will point to exists.
+The script reports it and still archives, so closing it later means unarchiving again.
 
 ## Standard texts
 

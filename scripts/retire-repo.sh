@@ -21,6 +21,8 @@ Options:
                            them for one item. {author} becomes @login.
                            Put <!-- reason: completed --> in an issue comment
                            to close it as completed rather than not planned.
+                           Put <!-- keep open --> (a note may follow "open")
+                           in an item's own file to leave it open on purpose.
   --description TEXT       New About description.
   --homepage URL           New About homepage.
   --npm-package NAME       Deprecate every version of NAME on npm.
@@ -105,6 +107,10 @@ comment_for() {
   sed "s/{author}/@$author/g" "$file"
 }
 
+keeps_open() {
+  grep -q '<!-- keep open' <<<"$1"
+}
+
 is_bot() {
   case "$1" in
     app/*|*\[bot\]|dependabot|renovate) return 0 ;;
@@ -186,7 +192,11 @@ while IFS=$'\t' read -r number author title; do
     say "    no --comments given: left open"
     FAILURES=$((FAILURES + 1))
   elif body="$(comment_for pr "$number" "$author")"; then
-    run gh pr close "$number" -R "$REPO" --comment "$body"
+    if keeps_open "$body"; then
+      say "    kept open: its comment file says <!-- keep open -->"
+    else
+      run gh pr close "$number" -R "$REPO" --comment "$body"
+    fi
   else
     say "    no $COMMENTS_DIR/pr.md or pr-$number.md: left open"
     FAILURES=$((FAILURES + 1))
@@ -203,6 +213,10 @@ while IFS=$'\t' read -r number author title; do
   [ -n "$number" ] || continue
   say "  #$number @$author: $title"
   if [ -n "$COMMENTS_DIR" ] && body="$(comment_for issue "$number" "$author")"; then
+    if keeps_open "$body"; then
+      say "    kept open: its comment file says <!-- keep open -->"
+      continue
+    fi
     reason="not planned"
     grep -q '<!-- reason: completed -->' <<<"$body" && reason="completed"
     run gh issue close "$number" -R "$REPO" --reason "$reason" --comment "$body"
