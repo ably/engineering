@@ -1,4 +1,4 @@
-# Ably Engineering Team: Guidance on Releases
+# Ably Engineering Team: Development Flow
 
 The process defined below is the adopted approach to managing the development for the principal internal repos in the Ably organisation; ie `realtime`, `infrastructure`, and `website`. For other repos, this approach is also recommended, although there might be specific requirements or constraints in other repos that make a different approach more suitable.
 
