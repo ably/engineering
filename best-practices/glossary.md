@@ -11,8 +11,7 @@ Our aim is to make this glossary as accessible as possible, which means making e
 
 Our canonical source of truth for client library SDK implementations.
 
-See:
-[Future Direction for the Client Library Features Specification](https://github.com/ably/ably-common/tree/main/features#future-direction-for-the-client-library-features-specification)
+See the [ably/specification](https://github.com/ably/specification) repository.
 
 ## Spec
 
